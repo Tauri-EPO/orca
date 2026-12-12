@@ -8874,7 +8874,7 @@
           }
         },
         "PreservedBranchBatchReviewDialog": {
-          "f21976c9a8": "강제 삭제하려는 로컬 브랜치을 선택하세요. 선택되지 않은 브랜치는 저장소에 유지됩니다.",
+          "f21976c9a8": "강제 삭제하려는 로컬 브랜치를 선택하세요. 선택되지 않은 브랜치는 저장소에 유지됩니다.",
           "38c947f7c5": "모두 선택",
           "9602129d38": "{{value1}} 중 {{value0}}이(가) 선택됨",
           "ee39e872d5": "병합되지 않을 수 있음",
@@ -28241,7 +28241,7 @@
         "noName": "채팅 이름 에이전트가 이름을 반환하지 않았습니다.",
         "agentNotRun": "Orca가 채팅 이름 에이전트를 실행하지 못했습니다.",
         "noAgentAvailable": "이 워크스페이스에서 실행할 수 있는 채팅 이름 에이전트가 없습니다.",
-        "grokFailed": "Grok가 이 채팅의 이름을 지정하지 못했습니다. 이름 생성을 다시 시도하세요.",
+        "grokFailed": "Grok이 이 채팅의 이름을 지정하지 못했습니다. 이름 생성을 다시 시도하세요.",
         "antigravityFailed": "Antigravity가 이 채팅의 이름을 지정하지 못했습니다. 이름 생성을 다시 시도하세요."
       }
     }
@@ -29321,16 +29321,16 @@
       "action": "복구",
       "running": "복구 중…",
       "startFirst": "WSL 호스트를 시작한 후 ‘복구’를 다시 선택하세요.",
-      "confirm": "복구하면 이동 전에 이 워크트리들의 링크가 Linux 경로를 가리키도록 바뀝니다. 프로젝트를 {{distro}} 호스트로 옮기기 전까지 Git for Windows과 이 컴퓨터의 Orca에서는 이 워크트리를 사용할 수 없습니다. 나중에 Git for Windows이 해당 기록을 정리하면서 삭제할 수 있습니다. 지금 삭제되는 것은 없습니다.",
+      "confirm": "복구하면 이동 전에 이 워크트리들의 링크가 Linux 경로를 가리키도록 바뀝니다. 프로젝트를 {{distro}} 호스트로 옮기기 전까지 Git for Windows와 이 컴퓨터의 Orca에서는 이 워크트리를 사용할 수 없습니다. 나중에 Git for Windows가 해당 기록을 정리하면서 삭제할 수 있습니다. 지금 삭제되는 것은 없습니다.",
       "confirmAction": "이동을 위해 복구",
       "gitTooOld": "{{distro}}의 Git을 2.31 이상으로 업데이트한 후(현재 버전: {{version}}) ‘복구’를 다시 선택하세요.",
-      "windowsGitTooOld": "Git for Windows을 2.31 이상으로 업데이트한 후(현재 버전: {{version}}) ‘복구’를 다시 선택하세요.",
+      "windowsGitTooOld": "Git for Windows를 2.31 이상으로 업데이트한 후(현재 버전: {{version}}) ‘복구’를 다시 선택하세요.",
       "blockedTitle": "복구로 변경된 항목 없음",
       "blockedMissing": "{{path}} (폴더가 없어짐)",
       "blockedUnreadable": "{{path}} (Orca가 폴더에 접근할 수 없음)",
       "blockedOutOfReach": "{{path}} (이 Git에서 접근할 수 없는 경로)",
       "blockedOtherRepo": "{{path}} (이 폴더에 이제 다른 저장소의 워크트리가 있음)",
-      "blockedWindowsGit": "모든 워크트리를 복구할 수 있어야 합니다. 다음 워크트리는 복구할 수 없습니다. {{list}}. 폴더가 없어진 워크트리는 프로젝트에서 Git for Windows을 사용해 git worktree remove --force 뒤에 해당 경로를 붙여 실행하세요. 그 외에는 같은 위치에서 git worktree list의 출력을 확인하세요. 그런 다음 ‘복구’를 다시 선택하세요.",
+      "blockedWindowsGit": "모든 워크트리를 복구할 수 있어야 합니다. 다음 워크트리는 복구할 수 없습니다. {{list}}. 폴더가 없어진 워크트리는 프로젝트에서 Git for Windows를 사용해 git worktree remove --force 뒤에 해당 경로를 붙여 실행하세요. 그 외에는 같은 위치에서 git worktree list의 출력을 확인하세요. 그런 다음 ‘복구’를 다시 선택하세요.",
       "blockedWslGit": "모든 워크트리를 복구할 수 있어야 합니다. 다음 워크트리는 복구할 수 없습니다. {{list}}. 폴더가 없어진 워크트리는 WSL에서 프로젝트 디렉터리로 이동해 git worktree remove --force 뒤에 해당 경로를 붙여 실행하세요. 그 외에는 같은 위치에서 git worktree list의 출력을 확인하세요. 그런 다음 ‘복구’를 다시 선택하세요.",
       "done": "워크트리 링크를 복구했습니다.",
       "failed": "Orca가 이 워크트리를 복구하지 못했습니다. 삭제된 항목은 없습니다. git worktree list로 확인한 후 다시 시도하세요."
