@@ -879,6 +879,7 @@
     "browser.profileListSourceSites",
     "browser.profileRefreshCookies",
     "browser.screencast.reclaimForDesktop",
+    "chat.close",
     "computer.capabilities",
     "computer.click",
     "computer.drag",

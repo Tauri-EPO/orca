@@ -319,9 +319,13 @@ orca bot chats open <chat-id> --bot <name> --json
 ```bash
 orca chat rename --session <sessionId> --name "Release notes" --json
 orca chat rename --name "Migrate auth"
+orca chat close --session <sessionId> --json
+orca chat close --session <sessionId> --force
 ```
 
-Renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `orca agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
+`chat rename` renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `orca agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
+
+`chat close` closes a chat the way closing its tab does: its agent stops and its tab closes, and its history stays in Session History and `orca agent read`. `--session` is always required, even inside a chat. A chat whose agent is working or starting is refused with `chat_working`; `--force` stops and closes it. A bot's Home Chat is never closed (`chat_is_bot_home`); its other chats close for good, so `orca bot chats` lists them only with `--all`. A terminal agent is refused with `chat_is_terminal`. Closing a chat that is already closed succeeds with `alreadyClosed: true`.
 
 ## Files
 

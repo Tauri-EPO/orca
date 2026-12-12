@@ -154,6 +154,14 @@ export async function requireRenameStructuredHost(
     return requireInstalledStructuredHost(ctx, sessionId)
   }
   assertBotGroupSessionAccess(ctx.runtime, sessionId)
+  return ensureStructuredHostOrRefusal(ctx)
+}
+
+/** The host for a write that reads no journal (rename, `chat.close`), built first when this
+ *  process has none; no client capability is asked. */
+export async function ensureStructuredHostOrRefusal(
+  ctx: RpcContext
+): Promise<StructuredAgentSessionHost> {
   if (!getStructuredAgentSessionHost()) {
     await ctx.runtime.ensureStructuredAgentSessionHost()
   }

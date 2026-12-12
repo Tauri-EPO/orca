@@ -73,6 +73,7 @@ import { WORKSPACE_CLEANUP_RUNNER_METHODS } from './workspaces/workspace-cleanup
 import { WORKSPACE_CLEANUP_SCAN_METHODS } from './workspaces/workspace-cleanup-scan-method'
 import { WORKTREE_ARCHIVE_METHODS } from './workspaces/worktree-archive-methods'
 import { AGENT_CONVERSATION_METHODS } from './agent-conversations/agent-conversation-methods'
+import { CHAT_METHODS } from './agent-conversations/chat-methods'
 import { NOTIFICATION_METHODS } from './notifications/notifications'
 import { SESSION_TAB_OPEN_FILE_METHOD } from './session-tabs/session-tab-open-file-method'
 import { FILE_METHODS } from './files/files'
@@ -114,6 +115,7 @@ const CORE_RPC_METHODS = [
   ...WORKSPACE_CLEANUP_SCAN_METHODS,
   ...WORKTREE_ARCHIVE_METHODS,
   ...AGENT_CONVERSATION_METHODS,
+  ...CHAT_METHODS,
   ...ORCAD_TERMINAL_CENSUS_METHODS,
   ...SESSION_TERMINAL_SCROLLBACK_METHODS,
   ...WORKTREE_AUTO_NAME_METHODS,

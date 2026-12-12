@@ -228,6 +228,12 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   if (command === 'chat rename' && flag === 'name') {
     return '--name <text>         New name for the chat'
   }
+  if (command === 'chat close' && flag === 'session') {
+    return '--session <id>        Chat session id to close (required; never this chat by default)'
+  }
+  if (command === 'chat close' && flag === 'force') {
+    return '--force               Stop and close the chat even while its agent is working'
+  }
   if (flag === 'key' && command === 'computer hotkey') {
     return '--key <key-combo>      Modifier chord with one key, e.g. CmdOrCtrl+A'
   }

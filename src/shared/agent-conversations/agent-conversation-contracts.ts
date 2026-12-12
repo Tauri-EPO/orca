@@ -76,8 +76,23 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   unavailable: 'agent_unavailable',
   noTranscript: 'agent_no_transcript',
   terminalUnsupported: 'agent_terminal_unsupported',
-  sendUnkeyed: 'agent_send_unkeyed'
+  sendUnkeyed: 'agent_send_unkeyed',
+  chatIsTerminal: 'chat_is_terminal',
+  chatIsBotHome: 'chat_is_bot_home',
+  chatWorking: 'chat_working'
 } as const
+
+/** `orca chat close`: the chat's agent is stopped and its tab closed; its history stays readable. */
+export type ChatCloseResult = {
+  closed: true
+  /** Nothing was open: no tab, and no agent running or starting. */
+  alreadyClosed: boolean
+  transcriptKept: true
+  /** The session that ran the conversation; after a /clear, its newest. */
+  sessionId: string
+  /** The conversation's /clear root, the ID `orca agent list` prints. */
+  orcaSessionId: string
+}
 
 export const AGENT_WAIT_DEFAULT_MS = 60_000
 export const AGENT_WAIT_MAX_MS = 600_000
