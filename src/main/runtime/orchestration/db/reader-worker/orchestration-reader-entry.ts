@@ -17,6 +17,7 @@ import {
   readWorkerLineageRows
 } from '../dispatch-context/dispatch-worker-reads'
 import { readWorkerAttentionInputs } from '../worker-terminal/worker-terminal-attention-query'
+import { readOrchestrationOverviewRows } from '../runs/orchestration-overview-rows'
 import type { OrchestrationDbConnection } from '../orchestration-db'
 import type {
   OrchestrationReaderRequest,
@@ -99,6 +100,8 @@ function runRead(
       return readWorkerLineageRows(connection, request.args.dispatchIds)
     case 'workerAttentionInputs':
       return readWorkerAttentionInputs(connection, request.args.dispatchIds)
+    case 'orchestrationOverviewRows':
+      return readOrchestrationOverviewRows(connection, request.args)
   }
 }
 

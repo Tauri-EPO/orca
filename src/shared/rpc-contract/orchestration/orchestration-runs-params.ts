@@ -29,6 +29,10 @@ export const RunListParams = lazyZodSchema(() =>
   })
 )
 
+export const OverviewParams = lazyZodSchema(() =>
+  z.object({ run: OptionalString, activeOnly: OptionalBoolean })
+)
+
 export const RunShowParams = lazyZodSchema(() =>
   z.object({
     id: requiredString('Missing --id'),

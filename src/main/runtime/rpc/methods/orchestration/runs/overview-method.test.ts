@@ -1,0 +1,279 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createOrchestrationRpcHarness } from '../rpc-test-harness'
+import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { RpcContext } from '../../../core'
+import type { AgentStatusState } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { FleetAgentStatusEvidence } from '../../../../../../shared/orchestration/fleet/orchestration-fleet-agent-status-evidence'
+import type { OrchestrationOverview } from '../../../../../../shared/orchestration/overview/orchestration-overview'
+
+const harness = createOrchestrationRpcHarness()
+let db: OrchestrationDb
+let runtime: OrcaRuntimeService
+let ctx: RpcContext
+let statuses: FleetAgentStatusEvidence[]
+
+const PANE = {
+  coordA: 'tab_a:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
+  coordB: 'tab_b:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2',
+  w1: 'tab_w1:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3',
+  w4: 'tab_w4:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa4'
+}
+const OBSERVED_AT = Date.UTC(2026, 11, 1)
+const HANDLE_BY_PANE = new Map([
+  [PANE.coordA, 'term_coordA'],
+  [PANE.coordB, 'term_coordB'],
+  [PANE.w1, 'term_w1'],
+  [PANE.w4, 'term_w4']
+])
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(OBSERVED_AT)
+  ;({ db, runtime, ctx } = harness.setup(false))
+  statuses = []
+  vi.spyOn(runtime, 'getOrchestrationFleetAgentStatusSnapshot').mockImplementation(() => statuses)
+  vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockImplementation(
+    (paneKey) => HANDLE_BY_PANE.get(paneKey) ?? null
+  )
+  vi.spyOn(runtime, 'getTerminalInteractiveWait').mockImplementation(async (handle) =>
+    handle === 'term_w1' ? { source: 'prompt-text', reason: 'codex-trust-workspace' } : null
+  )
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  harness.cleanup()
+})
+
+function hookStatus(
+  paneKey: string,
+  state: AgentStatusState,
+  model: string | null,
+  dispatchId?: string
+): FleetAgentStatusEvidence {
+  const terminalHandle = HANDLE_BY_PANE.get(paneKey)!
+  const at = OBSERVED_AT
+  return {
+    binding: dispatchId
+      ? {
+          kind: 'worker',
+          dispatchId,
+          terminalHandle,
+          paneKey,
+          processIncarnation: `proc_${terminalHandle}`
+        }
+      : { kind: 'pane', terminalHandle, paneKey, processIncarnation: `proc_${terminalHandle}` },
+    clock: { kind: 'observed', at },
+    deliveredAt: at,
+    activity: {
+      paneKey,
+      connectionId: null,
+      state,
+      agentType: 'claude',
+      model,
+      worktreeId: null,
+      restoredUnconfirmed: false,
+      providerSessionOnly: false
+    }
+  }
+}
+
+function run(objective: string, coordinatorPane: string): string {
+  return db.createRun({
+    objective,
+    coordinatorHandle: HANDLE_BY_PANE.get(coordinatorPane)!,
+    coordinatorPaneKey: coordinatorPane
+  }).id
+}
+
+function task(runId: string, title: string, status: string): string {
+  const id = db.createTask({ runId, spec: title, taskTitle: title }).id
+  db.db.prepare('UPDATE tasks SET status = ? WHERE id = ?').run(status, id)
+  return id
+}
+
+function worker(runId: string, title: string, handle: string, settled = false): string {
+  const taskId = db.createTask({ runId, spec: title, taskTitle: title }).id
+  const { dispatch } = db.createStartingWorkerDispatch({
+    creator: { kind: 'system' },
+    maxDepth: 10,
+    taskId,
+    startOptions: {
+      agent: 'claude',
+      launch: {
+        requested: { agent: 'claude', model: 'claude-opus-5-5', effort: 'xhigh' },
+        effective: { agent: 'claude', model: 'claude-opus-5-5', effort: 'xhigh' }
+      }
+    }
+  })
+  const paneKey = [...HANDLE_BY_PANE].find(([, h]) => h === handle)?.[0] ?? null
+  db.db
+    .prepare('UPDATE tasks SET status = ? WHERE id = ?')
+    .run(settled ? 'completed' : 'dispatched', taskId)
+  db.db
+    .prepare(
+      'UPDATE dispatch_contexts SET status = ?, assignee_handle = ?, assignee_pane_key = ? WHERE id = ?'
+    )
+    .run(settled ? 'completed' : 'dispatched', handle, paneKey, dispatch.id)
+  db.db
+    .prepare(
+      'UPDATE worker_dispatches SET state = ?, agent_terminal_handle = ? WHERE dispatch_id = ?'
+    )
+    .run(settled ? 'succeeded' : 'ready', handle, dispatch.id)
+  db.db
+    .prepare(
+      `INSERT INTO worker_terminal_resources
+         (id, origin_dispatch_id, owner_dispatch_id, terminal_handle, pane_key, process_incarnation,
+          ownership_state, release_state)
+       VALUES (?, ?, ?, ?, ?, ?, 'owned', ?)`
+    )
+    .run(
+      `res_${handle}`,
+      dispatch.id,
+      dispatch.id,
+      handle,
+      paneKey,
+      `proc_${handle}`,
+      settled ? 'retained' : 'not_requested'
+    )
+  return dispatch.id
+}
+
+function mail(runId: string, to: string, subject: string): void {
+  db.insertMessage({ runId, from: 'term_coordA', to, subject, body: subject, type: 'status' })
+}
+
+async function overview(params: Record<string, unknown> = {}): Promise<OrchestrationOverview> {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the harness erases method types; orchestration.overview resolves to OrchestrationOverview.
+  return (await harness.call('orchestration.overview', params, ctx)) as OrchestrationOverview
+}
+
+function swarm() {
+  const runA = run('Ship the parser', PANE.coordA)
+  task(runA, 'Write docs', 'pending')
+  const w3 = worker(runA, 'Old lint pass', 'term_w3', true)
+  const w1 = worker(runA, 'Port the parser', 'term_w1')
+  mail(runA, `dispatch:${w1}`, 'Also cover CRLF')
+  mail(runA, `dispatch:${w1}`, 'And BOMs')
+  mail(runA, `run:${runA}`, 'Docs are next')
+  const runB = run('Fix flaky CI', PANE.coordB)
+  const w4 = worker(runB, 'Bisect the flake', 'term_w4')
+  const question = db.createQuestion({
+    runId: runB,
+    dispatchId: w4,
+    askerHandle: 'term_w4',
+    question: 'Which base branch?'
+  })
+  mail(runB, `run:${runB}`, 'Progress note')
+  const runC = run('Finished cleanup', PANE.coordA)
+  task(runC, 'Done already', 'completed')
+  statuses = [
+    hookStatus(PANE.coordA, 'working', 'claude-fable-5-2'),
+    hookStatus(PANE.coordB, 'waiting', null),
+    hookStatus(PANE.w1, 'working', null, w1),
+    hookStatus(PANE.w4, 'working', null, w4)
+  ]
+  return { runA, runB, runC, w1, w3, w4, questionId: question.message.id }
+}
+
+describe('orchestration.overview', () => {
+  it('groups every active Run with its coordinator, Task counts and workers', async () => {
+    const s = swarm()
+    const result = await overview()
+
+    expect(result.runs.map((r) => [r.runId, r.status])).toEqual([
+      [s.runB, 'active'],
+      [s.runA, 'active']
+    ])
+    const [runB, runA] = result.runs
+    expect(runA.coordinator).toMatchObject({
+      role: 'coordinator',
+      handle: 'term_coordA',
+      state: 'working',
+      effectiveModel: 'claude-fable-5-2',
+      unreadMessages: 1,
+      queuedBehindPromptCount: 0
+    })
+    expect(runA.tasks).toEqual({
+      pending: 1,
+      ready: 0,
+      dispatched: 1,
+      completed: 1,
+      failed: 0,
+      blocked: 0
+    })
+    expect(runA.workers.map((w) => [w.dispatchId, w.taskTitle, w.state, w.liveness])).toEqual([
+      [s.w1, 'Port the parser', 'blocked_on_prompt', 'live'],
+      [s.w3, 'Old lint pass', 'unknown', 'unverifiable']
+    ])
+    expect(runB.workers.map((w) => w.dispatchId)).toEqual([s.w4])
+  })
+
+  it('reports prompts, the mail they hold back, pending questions and effective launch', async () => {
+    const s = swarm()
+    const result = await overview()
+    const [runB, runA] = result.runs
+
+    expect(runA.workers[0]).toMatchObject({
+      handle: 'term_w1',
+      host: 'local',
+      prompt: 'codex-trust-workspace',
+      unreadMessages: 2,
+      queuedBehindPromptCount: 2,
+      effectiveModel: 'claude-opus-5-5',
+      effectiveEffort: 'xhigh',
+      agent: 'claude'
+    })
+    expect(runB.coordinator).toMatchObject({
+      state: 'blocked_on_prompt',
+      unreadMessages: 2,
+      queuedBehindPromptCount: 2,
+      pendingQuestion: 'Which base branch?',
+      pendingQuestionId: s.questionId
+    })
+    expect(runB.workers[0]).toMatchObject({
+      state: 'working',
+      queuedBehindPromptCount: 0,
+      pendingQuestionId: s.questionId
+    })
+    expect(result.summary).toEqual({
+      activeRuns: 2,
+      coordinators: { working: 1, idle: 0, blocked_on_prompt: 1, error: 0, stopped: 0, unknown: 0 },
+      workers: { working: 1, idle: 0, blocked_on_prompt: 1, error: 0, stopped: 0, unknown: 1 },
+      queuedBehindPrompt: 4
+    })
+  })
+
+  it('keeps only open workers with --active-only and one Run with --run', async () => {
+    const s = swarm()
+
+    const active = await overview({ activeOnly: true })
+    expect(active.runs.find((r) => r.runId === s.runA)?.workers.map((w) => w.dispatchId)).toEqual([
+      s.w1
+    ])
+
+    const idle = await overview({ run: s.runC })
+    expect(idle.runs.map((r) => [r.runId, r.status, r.workers.length])).toEqual([
+      [s.runC, 'idle', 0]
+    ])
+    await expect(overview({ run: 'run_missing' })).rejects.toMatchObject({
+      code: 'run_not_found'
+    })
+  })
+
+  it('never marks mail read or delivered, nor writes any row', async () => {
+    swarm()
+    const changes = () => db.db.prepare('SELECT total_changes() AS n').get()?.n
+    const mailState = () =>
+      db.db.prepare('SELECT id, read, delivered_at FROM messages ORDER BY sequence').all()
+    const before = { changes: changes(), mail: mailState() }
+
+    await overview()
+    await overview({ activeOnly: true })
+
+    expect({ changes: changes(), mail: mailState() }).toEqual(before)
+    expect(before.mail.every((m) => m.read === 0)).toBe(true)
+  })
+})

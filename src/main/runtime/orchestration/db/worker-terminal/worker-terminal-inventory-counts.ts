@@ -39,7 +39,7 @@ export const WORKER_TERMINAL_HANDED_ON_TO_SQL = `(SELECT f.id FROM dispatch_cont
 export const WORKER_TERMINAL_HANDED_ON_SQL = `${WORKER_TERMINAL_HANDED_ON_TO_SQL} IS NOT NULL`
 
 // SQL mirror of `deriveWorkerTerminalListState` in worker-terminal-ownership.ts for indexed filtering & GROUP BY counts.
-const DERIVED_TERMINAL_STATE_SQL = `CASE
+export const DERIVED_TERMINAL_STATE_SQL = `CASE
   WHEN r.id IS NULL THEN
     CASE
       WHEN NULLIF(COALESCE(w.agent_terminal_handle, d.assignee_handle), '') IS NOT NULL

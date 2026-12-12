@@ -10,6 +10,7 @@ import { ORCHESTRATION_QUESTION_HANDLER } from './messages/question-handler'
 import { ORCHESTRATION_REQUEST_SHOW_HANDLER } from './recovery/mutation-request-show-handler'
 import { ORCHESTRATION_RESET_HANDLER } from './runs/reset-handler'
 import { ORCHESTRATION_RUN_HANDLERS } from './runs/run-handlers'
+import { ORCHESTRATION_OVERVIEW_HANDLER } from './runs/overview-handler'
 import { ORCHESTRATION_SEND_HANDLER } from './messages/message-send-handler'
 import { ORCHESTRATION_TASK_HANDLERS } from './tasks/task-handlers'
 import { ORCHESTRATION_WORKER_LAUNCH_HANDLER } from './workers/worker-launch-handler'
@@ -18,6 +19,7 @@ import { ORCHESTRATION_WORKER_TERMINAL_HANDLERS } from './workers/worker-termina
 
 export const ORCHESTRATION_HANDLERS: Record<string, CommandHandler> = {
   ...ORCHESTRATION_RUN_HANDLERS,
+  ...ORCHESTRATION_OVERVIEW_HANDLER,
   ...ORCHESTRATION_SEND_HANDLER,
   ...ORCHESTRATION_CHECK_HANDLER,
   ...ORCHESTRATION_INBOX_HANDLERS,

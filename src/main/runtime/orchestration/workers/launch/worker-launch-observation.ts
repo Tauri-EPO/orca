@@ -54,6 +54,21 @@ export function workerStartOptionsAgent(json: string): string | null {
   return workerStartOptionsAgentValue(startOptions(json))
 }
 
+export function workerStartOptionsLaunch(json: string): {
+  agent: string | null
+  model: string | null
+  effort: string | null
+} {
+  const options = startOptions(json)
+  const parsed = launch.safeParse(options.launch)
+  const effective = parsed.success ? parsed.data.effective : undefined
+  return {
+    agent: workerStartOptionsAgentValue(options),
+    model: effective?.model || null,
+    effort: effective?.effort || null
+  }
+}
+
 /** Enrich the existing launch concept without rewriting the person's selector or preferences. */
 export function mergeWorkerLaunchObservation(json: string, observation: unknown): string {
   let options: Record<string, unknown>

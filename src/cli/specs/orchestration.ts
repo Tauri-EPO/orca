@@ -50,6 +50,18 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     usage: 'orca orchestration run-show --id <run_id> [--removed] [--cursor <cursor>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'removed', 'cursor']
   },
+  {
+    path: ['orchestration', 'overview'],
+    summary: 'Show every active Run with its coordinator and workers in one read-only snapshot',
+    usage: 'orca orchestration overview [--run <run_id>] [--active-only] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'run', 'active-only'],
+    notes: [
+      'Read-only: it never marks or delivers mail and never starts, wakes or stops anything.',
+      'Without --run it lists the newest 50 Runs with open Tasks, a running Dispatch or unread coordinator mail. Each Run shows its open workers and its 5 newest; --active-only keeps only workers still running or still being closed, dropping finished and kept-open ones.',
+      'state is working, idle, blocked_on_prompt (a prompt only a person can answer holds the session), error, stopped or unknown; queuedBehindPromptCount is the unread mail that prompt holds back.',
+      'pendingQuestionId is an unanswered orchestration question: the one a worker asked, or the oldest one its coordinator owes; answer it with orchestration reply --id. effectiveModel and effectiveEffort are what the session reports, else what its start confirmed.'
+    ]
+  },
   ORCHESTRATION_SEND_COMMAND_SPEC,
   {
     path: ['orchestration', 'check'],

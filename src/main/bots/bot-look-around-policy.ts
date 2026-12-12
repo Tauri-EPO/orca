@@ -315,6 +315,7 @@ const READ_ORCHESTRATION_METHODS: ReadonlySet<string> = new Set([
   'orchestration.runList',
   'orchestration.runShow',
   'orchestration.runCurrent',
+  'orchestration.overview',
   'orchestration.taskList',
   'orchestration.workerList',
   'orchestration.workerShow',

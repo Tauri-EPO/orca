@@ -8,6 +8,7 @@ import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import type { RunRow } from '../../../../orchestration/db/orchestration-records'
 import { currentDispatchAssigneeRun } from '../messaging/recipient-routing'
+import { ORCHESTRATION_OVERVIEW_METHOD } from './overview-method'
 import {
   RunCreateParams,
   RunCurrentParams,
@@ -180,5 +181,6 @@ export const ORCHESTRATION_RUN_METHODS = [
       const removedWork = readRunRemovedWork(db.db, run.id, params)
       return removedWork ? { run: exposeRun(run), removedWork } : { run: exposeRun(run) }
     }
-  })
+  }),
+  ORCHESTRATION_OVERVIEW_METHOD
 ]
